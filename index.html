@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOVA Beauty — Salonlar Bron Qilish</title>
+  <meta name="description" content="O'zbekistondagi beauty salonlarni bron qilishning eng qulay platformasi. Toshkent, Samarqand, Buxoro va ko'proq shaharlar.">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:    #FAF7F2;
+      --blush:    #E8C4B8;
+      --rose:     #C4736A;
+      --wine:     #7A2E2E;
+      --charcoal: #1C1C1C;
+      --warm:     #3D2B1F;
+      --mist:     #F0EAE4;
+      --gold:     #B8965A;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--charcoal);
+      overflow-x: hidden;
+    }
+
+    /* ── LOADER ── */
+    #loader {
+      position: fixed; inset: 0;
+      background: var(--wine);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999;
+      transition: opacity .6s ease, visibility .6s ease;
+    }
+    #loader.hidden { opacity: 0; visibility: hidden; }
+    .loader-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 6vw, 4rem);
+      color: var(--cream);
+      letter-spacing: .2em;
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:.3} 50%{opacity:1} }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      padding: 1.2rem 4vw;
+      display: flex; align-items: center; justify-content: space-between;
+      z-index: 100;
+      transition: background .4s, box-shadow .4s;
+    }
+    nav.scrolled {
+      background: rgba(250,247,242,.95);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 1px 0 rgba(0,0,0,.08);
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--wine);
+      text-decoration: none;
+      letter-spacing: .05em;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-size: .85rem;
+      font-weight: 500;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--warm);
+      text-decoration: none;
+      position: relative;
+      transition: color .3s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 1px; background: var(--rose);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .3s;
+    }
+    .nav-links a:hover { color: var(--rose); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .nav-cta {
+      background: var(--wine);
+      color: var(--cream) !important;
+      padding: .55rem 1.4rem;
+      border-radius: 2rem;
+      font-size: .8rem !important;
+      transition: background .3s, transform .2s !important;
+    }
+    .nav-cta:hover { background: var(--rose) !important; transform: translateY(-1px); }
+    .nav-cta::after { display: none !important; }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-left {
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 8rem 5vw 5rem 7vw;
+      position: relative; z-index: 2;
+    }
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: .7rem;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 1.5rem;
+      opacity: 0; transform: translateY(20px);
+      animation: fadeUp .8s ease .8s forwards;
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 300;
+      line-height: 1.05;
+      color: var(--warm);
+      margin-bottom: 1.5rem;
+      opacity: 0; transform: translateY(20px);
+      animation: fadeUp .8s ease 1s forwards;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--rose);
+    }
+    .hero-sub {
+      font-size: 1rem;
+      color: #6B5247;
+      line-height: 1.7;
+      max-width: 36ch;
+      margin-bottom: 2.5rem;
+      opacity: 0; transform: translateY(20px);
+      animation: fadeUp .8s ease 1.2s forwards;
+    }
+    .hero-actions {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      opacity: 0; transform: translateY(20px);
+      animation: fadeUp .8s ease 1.4s forwards;
+    }
+    .btn-primary {
+      background: var(--wine);
+      color: var(--cream);
+      padding: .9rem 2.2rem;
+      border: none; border-radius: 3rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .85rem;
+      font-weight: 500;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: background .3s, transform .2s, box-shadow .3s;
+    }
+    .btn-primary:hover {
+      background: var(--rose);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(122,46,46,.25);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--wine);
+      padding: .9rem 2.2rem;
+      border: 1.5px solid var(--wine);
+      border-radius: 3rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .85rem;
+      font-weight: 500;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: all .3s;
+    }
+    .btn-outline:hover {
+      background: var(--wine);
+      color: var(--cream);
+      transform: translateY(-2px);
+    }
+    .hero-stats {
+      display: flex; gap: 2.5rem; margin-top: 3rem;
+      opacity: 0; transform: translateY(20px);
+      animation: fadeUp .8s ease 1.6s forwards;
+    }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--wine);
+      display: block;
+    }
+    .stat-label {
+      font-size: .72rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: #9B7B6E;
+    }
+
+    .hero-right {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-right img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transform: scale(1.08);
+      animation: zoomOut 1.2s ease 1s forwards;
+    }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, var(--cream) 0%, transparent 30%);
+    }
+    @keyframes zoomOut { to { transform: scale(1); } }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+    /* ── IMAGE PLACEHOLDER (mahalliy rasmlar uchun) ── */
+    .img-placeholder {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, var(--blush) 0%, var(--rose) 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      color: rgba(255,255,255,0.7);
+      font-family: 'DM Mono', monospace;
+      font-size: .7rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      gap: .5rem;
+    }
+    .img-placeholder svg { opacity: .5; }
+
+    /* ── SCROLLING TICKER ── */
+    .ticker-wrap {
+      background: var(--wine);
+      padding: .9rem 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ticker-track {
+      display: inline-flex; gap: 3rem;
+      animation: ticker 22s linear infinite;
+    }
+    .ticker-item {
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--blush);
+    }
+    .ticker-dot { color: var(--gold); }
+    @keyframes ticker { to { transform: translateX(-50%); } }
+
+    /* ── SECTIONS ── */
+    section { padding: 6rem 7vw; }
+    .section-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: .68rem;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 300;
+      color: var(--warm);
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+    }
+    .section-title em { font-style: italic; color: var(--rose); }
+
+    /* ── HOW IT WORKS ── */
+    #how { background: var(--mist); }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2.5rem;
+      margin-top: 3rem;
+    }
+    .step-card {
+      background: var(--cream);
+      border-radius: 1.2rem;
+      padding: 2.2rem 1.8rem;
+      position: relative;
+      transition: transform .3s, box-shadow .3s;
+      opacity: 0; transform: translateY(30px);
+    }
+    .step-card.visible { animation: fadeUp .6s ease forwards; }
+    .step-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 50px rgba(122,46,46,.12);
+    }
+    .step-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3.5rem;
+      font-weight: 300;
+      color: var(--blush);
+      line-height: 1;
+      margin-bottom: .8rem;
+    }
+    .step-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--warm);
+      margin-bottom: .6rem;
+    }
+    .step-desc { font-size: .88rem; color: #7A5C52; line-height: 1.65; }
+
+    /* ── SALONS ── */
+    #salons { background: var(--cream); }
+    .salons-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .filter-tabs {
+      display: flex; gap: .6rem; flex-wrap: wrap;
+    }
+    .filter-tab {
+      padding: .4rem 1.1rem;
+      border: 1.5px solid var(--blush);
+      border-radius: 2rem;
+      font-size: .78rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      background: transparent;
+      color: var(--warm);
+      font-family: 'DM Sans', sans-serif;
+      transition: all .25s;
+    }
+    .filter-tab.active, .filter-tab:hover {
+      background: var(--wine);
+      border-color: var(--wine);
+      color: var(--cream);
+    }
+    .salons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.8rem;
+    }
+    .salon-card {
+      border-radius: 1.2rem;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 4px 20px rgba(0,0,0,.06);
+      transition: transform .3s, box-shadow .3s;
+      cursor: pointer;
+      opacity: 0; transform: translateY(20px);
+    }
+    .salon-card.visible { animation: fadeUp .5s ease forwards; }
+    .salon-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 50px rgba(122,46,46,.15);
+    }
+    .salon-img {
+      width: 100%; height: 220px;
+      object-fit: cover;
+      transition: transform .5s;
+      display: block;
+    }
+    .salon-card:hover .salon-img { transform: scale(1.05); }
+    .salon-img-wrap { overflow: hidden; height: 220px; position: relative; }
+    .salon-img-wrap .img-placeholder { height: 220px; }
+    .salon-body { padding: 1.4rem; }
+    .salon-badges { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .8rem; }
+    .badge {
+      font-size: .65rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: .25rem .7rem;
+      border-radius: 2rem;
+      font-family: 'DM Mono', monospace;
+    }
+    .badge-rose { background: #FFF0ED; color: var(--rose); }
+    .badge-gold { background: #FFF8EE; color: var(--gold); }
+    .badge-wine { background: #F5EAEA; color: var(--wine); }
+    .salon-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--warm);
+      margin-bottom: .3rem;
+    }
+    .salon-location {
+      font-size: .8rem;
+      color: #9B7B6E;
+      display: flex; align-items: center; gap: .3rem;
+      margin-bottom: .8rem;
+    }
+    .salon-location svg { flex-shrink: 0; }
+    .salon-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 1rem; padding-top: 1rem;
+      border-top: 1px solid var(--mist);
+    }
+    .salon-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      color: var(--wine);
+    }
+    .salon-rating {
+      display: flex; align-items: center; gap: .3rem;
+      font-size: .82rem; color: var(--gold);
+    }
+    .btn-book {
+      background: var(--wine);
+      color: var(--cream);
+      border: none;
+      padding: .55rem 1.3rem;
+      border-radius: 2rem;
+      font-size: .78rem;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      letter-spacing: .05em;
+      cursor: pointer;
+      transition: background .3s, transform .2s;
+    }
+    .btn-book:hover { background: var(--rose); transform: scale(1.04); }
+
+    /* ── BOOKING MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(28,28,28,.7);
+      backdrop-filter: blur(8px);
+      z-index: 500;
+      opacity: 0; visibility: hidden;
+      transition: all .35s;
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+    }
+    .modal-overlay.open { opacity: 1; visibility: visible; }
+    .modal {
+      background: var(--cream);
+      border-radius: 1.5rem;
+      padding: 2.5rem;
+      max-width: 520px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: scale(.92) translateY(20px);
+      transition: transform .35s;
+    }
+    .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 1.8rem;
+    }
+    .modal-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-weight: 400;
+      color: var(--warm);
+    }
+    .modal-close {
+      background: var(--mist);
+      border: none;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--warm);
+      transition: background .2s;
+    }
+    .modal-close:hover { background: var(--blush); }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-label {
+      display: block;
+      font-size: .75rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: #9B7B6E;
+      margin-bottom: .5rem;
+      font-family: 'DM Mono', monospace;
+    }
+    .form-control {
+      width: 100%;
+      padding: .8rem 1.1rem;
+      border: 1.5px solid var(--blush);
+      border-radius: .7rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      color: var(--warm);
+      background: #fff;
+      outline: none;
+      transition: border-color .25s, box-shadow .25s;
+    }
+    .form-control:focus {
+      border-color: var(--rose);
+      box-shadow: 0 0 0 3px rgba(196,115,106,.15);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .services-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: .6rem; margin-top: .5rem;
+    }
+    .service-chip {
+      padding: .6rem .9rem;
+      border: 1.5px solid var(--blush);
+      border-radius: .6rem;
+      font-size: .8rem;
+      cursor: pointer;
+      background: #fff;
+      color: var(--warm);
+      font-family: 'DM Sans', sans-serif;
+      transition: all .2s;
+      text-align: center;
+    }
+    .service-chip:hover, .service-chip.selected {
+      background: var(--wine);
+      border-color: var(--wine);
+      color: var(--cream);
+    }
+    .modal-submit {
+      width: 100%;
+      background: var(--wine);
+      color: var(--cream);
+      border: none;
+      padding: 1rem;
+      border-radius: .8rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      font-weight: 500;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-top: 1.5rem;
+      transition: background .3s, transform .2s;
+    }
+    .modal-submit:hover { background: var(--rose); transform: translateY(-1px); }
+
+    /* ── SUCCESS STATE ── */
+    .booking-success {
+      display: none;
+      text-align: center;
+      padding: 2rem 0;
+    }
+    .success-icon {
+      width: 72px; height: 72px;
+      background: #E8F5E9;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.5rem;
+      font-size: 2rem;
+    }
+    .success-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      color: var(--warm);
+      margin-bottom: .6rem;
+    }
+    .success-text { font-size: .9rem; color: #7A5C52; line-height: 1.6; }
+
+    /* ── SERVICES ── */
+    #services { background: var(--wine); }
+    #services .section-eyebrow { color: var(--blush); }
+    #services .section-title { color: var(--cream); }
+    .services-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .service-card {
+      border: 1px solid rgba(232,196,184,.2);
+      border-radius: 1rem;
+      padding: 2rem 1.6rem;
+      transition: background .3s, transform .3s;
+      opacity: 0; transform: translateY(20px);
+    }
+    .service-card.visible { animation: fadeUp .5s ease forwards; }
+    .service-card:hover {
+      background: rgba(255,255,255,.07);
+      transform: translateY(-4px);
+    }
+    .service-icon { font-size: 2rem; margin-bottom: 1rem; }
+    .service-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-weight: 400;
+      color: var(--cream);
+      margin-bottom: .5rem;
+    }
+    .service-desc { font-size: .82rem; color: var(--blush); line-height: 1.6; }
+    .service-from {
+      margin-top: 1.2rem;
+      font-family: 'DM Mono', monospace;
+      font-size: .7rem;
+      letter-spacing: .1em;
+      color: var(--gold);
+    }
+
+    /* ── TESTIMONIALS ── */
+    #testimonials { background: var(--cream); overflow: hidden; }
+    .testimonials-track-wrap { overflow: hidden; margin-top: 3rem; }
+    .testimonials-track {
+      display: flex; gap: 1.5rem;
+      animation: scrollLeft 30s linear infinite;
+    }
+    .testimonials-track:hover { animation-play-state: paused; }
+    @keyframes scrollLeft { to { transform: translateX(-50%); } }
+    .testi-card {
+      flex-shrink: 0;
+      width: 320px;
+      background: var(--mist);
+      border-radius: 1.2rem;
+      padding: 1.8rem;
+    }
+    .testi-stars { color: var(--gold); font-size: 1rem; margin-bottom: .8rem; }
+    .testi-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem;
+      font-style: italic;
+      color: var(--warm);
+      line-height: 1.6;
+      margin-bottom: 1.2rem;
+    }
+    .testi-author { display: flex; align-items: center; gap: .8rem; }
+    .testi-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .testi-name { font-size: .85rem; font-weight: 500; color: var(--warm); }
+    .testi-salon { font-size: .75rem; color: #9B7B6E; }
+
+    /* ── CTA ── */
+    #cta {
+      background: linear-gradient(135deg, var(--blush) 0%, var(--rose) 100%);
+      text-align: center;
+      padding: 7rem 7vw;
+    }
+    #cta .section-eyebrow { color: var(--wine); }
+    #cta .section-title { color: #fff; }
+    #cta p { color: rgba(255,255,255,.85); font-size: 1rem; line-height: 1.7; max-width: 46ch; margin: 0 auto 2.5rem; }
+    #cta .btn-primary {
+      background: #fff;
+      color: var(--wine);
+    }
+    #cta .btn-primary:hover { background: var(--cream); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--charcoal);
+      color: #9B8F8A;
+      padding: 3.5rem 7vw 2rem;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 3rem;
+    }
+    .footer-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      color: var(--cream);
+      margin-bottom: .8rem;
+    }
+    .footer-tagline { font-size: .82rem; line-height: 1.7; }
+    .footer-col h4 {
+      font-size: .7rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--cream);
+      margin-bottom: 1rem;
+      font-family: 'DM Mono', monospace;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col li { margin-bottom: .55rem; }
+    .footer-col a {
+      color: #9B8F8A;
+      text-decoration: none;
+      font-size: .85rem;
+      transition: color .25s;
+    }
+    .footer-col a:hover { color: var(--blush); }
+    .footer-bottom {
+      border-top: 1px solid #333;
+      padding-top: 1.5rem;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem;
+      font-size: .78rem;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      #hero { grid-template-columns: 1fr; min-height: auto; }
+      .hero-left { padding: 7rem 6vw 3rem; }
+      .hero-right { height: 50vw; }
+      .hero-overlay { background: linear-gradient(180deg, var(--cream) 0%, transparent 25%); }
+      nav .nav-links { display: none; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    /* ── SCROLL ANIMATIONS ── */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <span class="loader-text">NOVA</span>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">NOVA</a>
+  <ul class="nav-links">
+    <li><a href="#how">Qanday ishlaydi</a></li>
+    <li><a href="#salons">Salonlar</a></li>
+    <li><a href="#services">Xizmatlar</a></li>
+    <li><a href="#testimonials">Sharhlar</a></li>
+    <li><a href="#salons" class="nav-cta">Bron qilish</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">Toshkent · Samarqand · Buxoro</p>
+    <h1 class="hero-title">
+      Go'zallik<br><em>siz uchun,</em><br>hoziroq
+    </h1>
+    <p class="hero-sub">Yaqingizdagi eng yaxshi salonlarni bir joyda toping, sevimli masteringizni tanlang va qulay vaqtga bron qiling — telefon qo'ng'iroqlarisiz.</p>
+    <div class="hero-actions">
+      <a href="#salons" class="btn-primary">Salon tanlash</a>
+      <a href="#how" class="btn-outline">Qanday ishlaydi?</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <span class="stat-num">280+</span>
+        <span class="stat-label">Salon</span>
+      </div>
+      <div>
+        <span class="stat-num">14K</span>
+        <span class="stat-label">Mijozlar</span>
+      </div>
+      <div>
+        <span class="stat-num">4.9★</span>
+        <span class="stat-label">O'rtacha baho</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <!--
+      RASM QO'YISH UCHUN:
+      1. images/ papkasiga hero.jpg faylini joylang
+      2. Quyidagi img tegining src ni o'zgartiring: src="images/hero.jpg"
+      Hozircha Unsplash dan namuna rasm ishlatilmoqda.
+    -->
+    <img src="images/istockphoto-1856117770-1024x1024.jpg" alt="Beauty salon" />
+    <div class="hero-overlay"></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <span class="ticker-item">Soch kesish <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Makiyaj <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Manikür <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Pediküre <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Qosh dizayni <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Kosmetologiya <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Massaj <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Kirpik uzaytirish <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">SPA <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Soch bo'yash <span class="ticker-dot">✦</span></span>
+    <!-- takrorlash (seamless loop uchun) -->
+    <span class="ticker-item">Soch kesish <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Makiyaj <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Manikür <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Pediküre <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Qosh dizayni <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Kosmetologiya <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Massaj <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Kirpik uzaytirish <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">SPA <span class="ticker-dot">✦</span></span>
+    <span class="ticker-item">Soch bo'yash <span class="ticker-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <p class="section-eyebrow reveal">Jarayon</p>
+  <h2 class="section-title reveal">Uch qadamda <em>tayyor</em></h2>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-title">Salon toping</div>
+      <p class="step-desc">Joylashuv, narx yoki xizmat bo'yicha filtrlang. 280+ tekshirilgan salon ichidan o'zingizga mosini tanlang.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-title">Vaqt belgilang</div>
+      <p class="step-desc">Qulay sana va soatni tanlang. Masterning bo'sh vaqtlari real vaqtda ko'rinadi.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-title">Tashrif buyuring</div>
+      <p class="step-desc">SMS tasdiq olasiz. Salonga boring va o'zingizni go'zal his qiling — hamma narsa tayyor.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <div class="step-title">Baho bering</div>
+      <p class="step-desc">Xizmat sifatini baholang va boshqalarga yordam bering. Yaxshi sharhlar — eng yaxshi sovg'a.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SALONS -->
+<section id="salons">
+  <div class="salons-header">
+    <div>
+      <p class="section-eyebrow">Eng yaxshilari</p>
+      <h2 class="section-title">Tanlangan <em>salonlar</em></h2>
+    </div>
+    <div class="filter-tabs">
+      <button class="filter-tab active" data-filter="all">Barchasi</button>
+      <button class="filter-tab" data-filter="hair">Soch</button>
+      <button class="filter-tab" data-filter="nail">Tirnoq</button>
+      <button class="filter-tab" data-filter="spa">SPA</button>
+      <button class="filter-tab" data-filter="makeup">Makiyaj</button>
+    </div>
+  </div>
+
+  <div class="salons-grid">
+
+    <!-- SALON 1 -->
+    <div class="salon-card" data-category="hair spa">
+      <div class="salon-img-wrap">
+        <!--
+          O'Z RASMINGIZNI QO'YISH:
+          src="images/salon-velour.jpg"  → images/ papkasiga soling
+          Tavsiya o'lcham: 600×440px
+        -->
+        <img class="salon-img" src="https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600&q=80" alt="Velour Beauty Lounge" />
+      </div>
+      <div class="salon-body">
+        <div class="salon-badges">
+          <span class="badge badge-gold">★ Top salon</span>
+          <span class="badge badge-rose">Soch</span>
+        </div>
+        <div class="salon-name">Velour Beauty Lounge</div>
+        <div class="salon-location">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Chilonzor, Toshkent
+        </div>
+        <p style="font-size:.82rem;color:#7A5C52;line-height:1.55;">Premium soch xizmatlari, rang va parvarish. 10 yillik tajribali masterlar.</p>
+        <div class="salon-footer">
+          <div>
+            <div class="salon-price">50 000 so'mdan</div>
+            <div class="salon-rating">★★★★★ <span style="color:#9B7B6E">(218)</span></div>
+          </div>
+          <button class="btn-book" onclick="openModal('Velour Beauty Lounge')">Bron qilish</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SALON 2 -->
+    <div class="salon-card" data-category="nail makeup">
+      <div class="salon-img-wrap">
+        <!-- src="images/salon-rose.jpg" -->
+        <img class="salon-img" src="https://images.unsplash.com/photo-1604654894610-df63bc536371?w=600&q=80" alt="Rose Atelier" />
+      </div>
+      <div class="salon-body">
+        <div class="salon-badges">
+          <span class="badge badge-rose">Manikür</span>
+          <span class="badge badge-wine">Makiyaj</span>
+        </div>
+        <div class="salon-name">Rose Atelier</div>
+        <div class="salon-location">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Mirzo Ulug'bek, Toshkent
+        </div>
+        <p style="font-size:.82rem;color:#7A5C52;line-height:1.55;">Gel lak, nazokatli dizaynlar va kelin uchun maxsus makiyaj paketi.</p>
+        <div class="salon-footer">
+          <div>
+            <div class="salon-price">35 000 so'mdan</div>
+            <div class="salon-rating">★★★★★ <span style="color:#9B7B6E">(156)</span></div>
+          </div>
+          <button class="btn-book" onclick="openModal('Rose Atelier')">Bron qilish</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SALON 3 -->
+    <div class="salon-card" data-category="spa">
+      <div class="salon-img-wrap">
+        <!-- src="images/salon-serenity.jpg" -->
+        <img class="salon-img" src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=600&q=80" alt="Serenity SPA" />
+      </div>
+      <div class="salon-body">
+        <div class="salon-badges">
+          <span class="badge badge-gold">SPA</span>
+          <span class="badge badge-rose">Massaj</span>
+        </div>
+        <div class="salon-name">Serenity SPA</div>
+        <div class="salon-location">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Yunusobod, Toshkent
+        </div>
+        <p style="font-size:.82rem;color:#7A5C52;line-height:1.55;">Tayin va to'liq dam olish. Aromaterapiya, balchiq niqoblari, relaks massaj.</p>
+        <div class="salon-footer">
+          <div>
+            <div class="salon-price">120 000 so'mdan</div>
+            <div class="salon-rating">★★★★★ <span style="color:#9B7B6E">(94)</span></div>
+          </div>
+          <button class="btn-book" onclick="openModal('Serenity SPA')">Bron qilish</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SALON 4 -->
+    <div class="salon-card" data-category="hair">
+      <div class="salon-img-wrap">
+        <!-- src="images/salon-glow.jpg" -->
+        <img class="salon-img" src="https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=600&q=80" alt="Glow Studio" />
+      </div>
+      <div class="salon-body">
+        <div class="salon-badges">
+          <span class="badge badge-wine">Soch bo'yash</span>
+          <span class="badge badge-rose">Keratin</span>
+        </div>
+        <div class="salon-name">Glow Studio</div>
+        <div class="salon-location">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Shayxontohur, Toshkent
+        </div>
+        <p style="font-size:.82rem;color:#7A5C52;line-height:1.55;">Balayaj, ombre, keratin to'g'rilash. Xalqaro sertifikatlangan koloristlar.</p>
+        <div class="salon-footer">
+          <div>
+            <div class="salon-price">80 000 so'mdan</div>
+            <div class="salon-rating">★★★★☆ <span style="color:#9B7B6E">(187)</span></div>
+          </div>
+          <button class="btn-book" onclick="openModal('Glow Studio')">Bron qilish</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SALON 5 -->
+    <div class="salon-card" data-category="makeup nail">
+      <div class="salon-img-wrap">
+        <!-- src="images/salon-belle.jpg" -->
+        <img class="salon-img" src="https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=600&q=80" alt="Belle Visage" />
+      </div>
+      <div class="salon-body">
+        <div class="salon-badges">
+          <span class="badge badge-gold">★ Tanlangan</span>
+          <span class="badge badge-rose">Makiyaj</span>
+        </div>
+        <div class="salon-name">Belle Visage</div>
+        <div class="salon-location">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Samarqand shahri
+        </div>
+        <p style="font-size:.82rem;color:#7A5C52;line-height:1.55;">Kelin makiyaji, foto sessiya, kundalik va kechki uslublar. Konsultatsiya bepul.</p>
+        <div class="salon-footer">
+          <div>
+            <div class="salon-price">60 000 so'mdan</div>
+            <div class="salon-rating">★★★★★ <span style="color:#9B7B6E">(312)</span></div>
+          </div>
+          <button class="btn-book" onclick="openModal('Belle Visage')">Bron qilish</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SALON 6 -->
+    <div class="salon-card" data-category="spa nail">
+      <div class="salon-img-wrap">
+        <!-- src="images/salon-pure.jpg" -->
+        <img class="salon-img" src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=600&q=80" alt="Pure Rituals" />
+      </div>
+      <div class="salon-body">
+        <div class="salon-badges">
+          <span class="badge badge-rose">SPA</span>
+          <span class="badge badge-wine">Pediküre</span>
+        </div>
+        <div class="salon-name">Pure Rituals</div>
+        <div class="salon-location">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Buxoro shahri
+        </div>
+        <p style="font-size:.82rem;color:#7A5C52;line-height:1.55;">Kompleks parvarishdan iborat ritual. Oyoq vannasi, qo'l niqobi va relaks massaj.</p>
+        <div class="salon-footer">
+          <div>
+            <div class="salon-price">45 000 so'mdan</div>
+            <div class="salon-rating">★★★★★ <span style="color:#9B7B6E">(71)</span></div>
+          </div>
+          <button class="btn-book" onclick="openModal('Pure Rituals')">Bron qilish</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <p class="section-eyebrow">Nima taklif qilamiz</p>
+  <h2 class="section-title">Barcha <em>xizmatlar</em></h2>
+  <div class="services-list">
+    <div class="service-card">
+      <div class="service-icon">✂️</div>
+      <div class="service-name">Soch kesish va uslub</div>
+      <p class="service-desc">Bob, pixie, layered, klassik — har qanday trend va klassik kesimlar.</p>
+      <div class="service-from">50 000 so'mdan</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🎨</div>
+      <div class="service-name">Soch bo'yash</div>
+      <p class="service-desc">Balayaj, ombre, highlights, monoton rang — zamonaviy texnikalar.</p>
+      <div class="service-from">80 000 so'mdan</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">💅</div>
+      <div class="service-name">Manikür va dizayn</div>
+      <p class="service-desc">Gel lak, akril, nail art — klassikdan tortib san'at asarigacha.</p>
+      <div class="service-from">35 000 so'mdan</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">👁️</div>
+      <div class="service-name">Qosh va kirpik</div>
+      <p class="service-desc">Laminatsiya, microblading, kirpik uzaytirish va bo'yash.</p>
+      <div class="service-from">40 000 so'mdan</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🌸</div>
+      <div class="service-name">Makiyaj</div>
+      <p class="service-desc">Kelin, kechki, kundalik — sertifikatlangan vizajistlar tomonidan.</p>
+      <div class="service-from">60 000 so'mdan</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">💆</div>
+      <div class="service-name">Yuz va tana parvarishi</div>
+      <p class="service-desc">Kosmetologik tozalash, peeling, gialuron, massaj kurslari.</p>
+      <div class="service-from">90 000 so'mdan</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🛁</div>
+      <div class="service-name">SPA rituallar</div>
+      <p class="service-desc">To'liq tanani parvarish qiluvchi kompleks dasturlar — 1.5–3 soat.</p>
+      <div class="service-from">120 000 so'mdan</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🦶</div>
+      <div class="service-name">Pediküre</div>
+      <p class="service-desc">Klassik, SPA, hardware pediküre — oyoqlaringizga yangi hayot.</p>
+      <div class="service-from">45 000 so'mdan</div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <p class="section-eyebrow reveal">Mijozlar fikri</p>
+  <h2 class="section-title reveal">Ular nima <em>deydi?</em></h2>
+  <div class="testimonials-track-wrap">
+    <div class="testimonials-track">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"NOVA orqali uchinchi marta bron qilyapman. Har safar ajoyib tajriba!"</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&q=80" alt="Malika" />
+          <div><div class="testi-name">Malika T.</div><div class="testi-salon">Velour Beauty Lounge</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"To'y oldidan kelin makiyajini shu yerdan bron qildim. Master juda professional edi!"</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=80&q=80" alt="Zulfiya" />
+          <div><div class="testi-name">Zulfiya R.</div><div class="testi-salon">Belle Visage</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Avval qo'ng'iroq qilish qiyin edi. Endi bir daqiqada bron — hayotim o'zgardi!"</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&q=80" alt="Nargiza" />
+          <div><div class="testi-name">Nargiza S.</div><div class="testi-salon">Rose Atelier</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"SPA paket ajoyib edi. Hamma narsa vaqtida, professional va arzon. Tavsiya qilaman!"</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=80&q=80" alt="Dilnoza" />
+          <div><div class="testi-name">Dilnoza M.</div><div class="testi-salon">Serenity SPA</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Balayaj natijasi ajoyib! Samarqanddan foydalanyapman, tanlash keng."</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=80&q=80" alt="Shahlo" />
+          <div><div class="testi-name">Shahlo K.</div><div class="testi-salon">Glow Studio</div></div>
+        </div>
+      </div>
+      <!-- takrorlash (seamless loop uchun) -->
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"NOVA orqali uchinchi marta bron qilyapman. Har safar ajoyib tajriba!"</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&q=80" alt="Malika" />
+          <div><div class="testi-name">Malika T.</div><div class="testi-salon">Velour Beauty Lounge</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"To'y oldidan kelin makiyajini shu yerdan bron qildim. Master juda professional edi!"</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=80&q=80" alt="Zulfiya" />
+          <div><div class="testi-name">Zulfiya R.</div><div class="testi-salon">Belle Visage</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Avval qo'ng'iroq qilish qiyin edi. Endi bir daqiqada bron — hayotim o'zgardi!"</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&q=80" alt="Nargiza" />
+          <div><div class="testi-name">Nargiza S.</div><div class="testi-salon">Rose Atelier</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"SPA paket ajoyib edi. Hamma narsa vaqtida, professional va arzon. Tavsiya qilaman!"</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=80&q=80" alt="Dilnoza" />
+          <div><div class="testi-name">Dilnoza M.</div><div class="testi-salon">Serenity SPA</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Balayaj natijasi ajoyib! Samarqanddan foydalanyapman, tanlash keng."</p>
+        <div class="testi-author">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=80&q=80" alt="Shahlo" />
+          <div><div class="testi-name">Shahlo K.</div><div class="testi-salon">Glow Studio</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <p class="section-eyebrow reveal">Hoziroq boshlang</p>
+  <h2 class="section-title reveal">Go'zallik <em>kutmaydi</em></h2>
+  <p class="reveal">Yaqingizdagi eng yaxshi salonni toping va bugunoq o'zingizga vaqt ajrating. Bron qilish — 60 soniyadan kam vaqt oladi.</p>
+  <a href="#salons" class="btn-primary">Salon tanlash →</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">NOVA</div>
+      <p class="footer-tagline">O'zbekistondagi beauty salonlarni bron qilishning eng qulay platformasi. Toshkent, Samarqand, Buxoro va ko'proq shaharlar.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Platforma</h4>
+      <ul>
+        <li><a href="#">Salonlar</a></li>
+        <li><a href="#">Xizmatlar</a></li>
+        <li><a href="#">Masterlar</a></li>
+        <li><a href="#">Narxlar</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Salonlar uchun</h4>
+      <ul>
+        <li><a href="#">Ro'yxatdan o'tish</a></li>
+        <li><a href="#">Biznes panel</a></li>
+        <li><a href="#">Tariflar</a></li>
+        <li><a href="#">Qo'llab-quvvatlash</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Kompaniya</h4>
+      <ul>
+        <li><a href="#">Biz haqimizda</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Aloqa</a></li>
+        <li><a href="#">Maxfiylik</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 NOVA Beauty. Barcha huquqlar himoyalangan.</span>
+    <span>Toshkent, O'zbekiston 🇺🇿</span>
+  </div>
+</footer>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div id="bookingForm">
+      <div class="modal-header">
+        <div>
+          <div style="font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--rose);margin-bottom:.4rem;">Bron qilish</div>
+          <div class="modal-title" id="modalSalonName">Salon nomi</div>
+        </div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Xizmat tanlang</label>
+        <div class="services-grid">
+          <div class="service-chip" onclick="toggleChip(this)">Soch kesish</div>
+          <div class="service-chip" onclick="toggleChip(this)">Soch bo'yash</div>
+          <div class="service-chip" onclick="toggleChip(this)">Manikür</div>
+          <div class="service-chip" onclick="toggleChip(this)">Pediküre</div>
+          <div class="service-chip" onclick="toggleChip(this)">Makiyaj</div>
+          <div class="service-chip" onclick="toggleChip(this)">Qosh dizayni</div>
+          <div class="service-chip" onclick="toggleChip(this)">SPA</div>
+          <div class="service-chip" onclick="toggleChip(this)">Massaj</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Sana</label>
+          <input type="date" class="form-control" id="bookDate" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Soat</label>
+          <select class="form-control" id="bookTime">
+            <option value="">Tanlang</option>
+            <option>09:00</option><option>10:00</option><option>11:00</option>
+            <option>12:00</option><option>13:00</option><option>14:00</option>
+            <option>15:00</option><option>16:00</option><option>17:00</option>
+            <option>18:00</option><option>19:00</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Ismingiz</label>
+        <input type="text" class="form-control" placeholder="Masalan: Malika" id="bookName" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Telefon raqam</label>
+        <input type="tel" class="form-control" placeholder="+998 90 000 00 00" id="bookPhone" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Izoh (ixtiyoriy)</label>
+        <textarea class="form-control" rows="2" placeholder="Maxsus xohishlaringiz..." style="resize:vertical;"></textarea>
+      </div>
+
+      <button class="modal-submit" onclick="submitBooking()">Bronni tasdiqlash</button>
+    </div>
+
+    <div class="booking-success" id="bookingSuccess">
+      <div class="success-icon">✓</div>
+      <div class="success-title">Bron tasdiqlandi!</div>
+      <p class="success-text">SMS orqali tasdiqlash xabarini olasiz.<br>Xizmatimizdan foydalanganingiz uchun rahmat!</p>
+      <button class="btn-primary" style="margin-top:1.5rem;" onclick="closeModal()">Yopish</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Loader
+  window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('loader').classList.add('hidden'), 1200);
+  });
+
+  // Nav scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Intersection observer for scroll animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(el => {
+      if (el.isIntersecting) {
+        el.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.reveal, .step-card, .salon-card, .service-card').forEach(el => {
+    observer.observe(el);
+  });
+
+  // Stagger delays for cards — TO'G'RILANDI (template literal)
+  document.querySelectorAll('.step-card').forEach((el, i) => { el.style.animationDelay = `${i * 0.1}s`; });
+  document.querySelectorAll('.salon-card').forEach((el, i) => { el.style.animationDelay = `${i * 0.08}s`; });
+  document.querySelectorAll('.service-card').forEach((el, i) => { el.style.animationDelay = `${i * 0.07}s`; });
+
+  // Filter tabs
+  document.querySelectorAll('.filter-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const filter = tab.dataset.filter;
+      document.querySelectorAll('.salon-card').forEach(card => {
+        const cats = card.dataset.category || '';
+        card.style.display = (filter === 'all' || cats.includes(filter)) ? '' : 'none';
+      });
+    });
+  });
+
+  // Modal
+  function openModal(name) {
+    document.getElementById('modalSalonName').textContent = name;
+    document.getElementById('bookingForm').style.display = '';
+    document.getElementById('bookingSuccess').style.display = 'none';
+    document.getElementById('modalOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('bookDate').min = today;
+  }
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  }
+  function toggleChip(el) { el.classList.toggle('selected'); }
+  function submitBooking() {
+    const name = document.getElementById('bookName').value.trim();
+    const phone = document.getElementById('bookPhone').value.trim();
+    const date = document.getElementById('bookDate').value;
+    const time = document.getElementById('bookTime').value;
+    // TO'G'RILANDI: || operatori
+    if (!name || !phone || !date || !time) {
+      alert("Iltimos, barcha majburiy maydonlarni to'ldiring.");
+      return;
+    }
+    document.getElementById('bookingForm').style.display = 'none';
+    document.getElementById('bookingSuccess').style.display = 'block';
+  }
+
+  // Keyboard close
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
